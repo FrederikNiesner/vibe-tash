@@ -165,7 +165,7 @@ function showResult() {
     const formatted = new Intl.DateTimeFormat("de-DE", { dateStyle: "long", timeZone: "UTC" })
       .format(new Date(date + "T00:00:00Z"));
     const prediction = document.querySelector("#prediction");
-    prediction.textContent = "Dein Shift-Happens-Durchbruchstag: " + formatted;
+    prediction.textContent = "Dein Tipp für den Durchbruch von Shift Happens: " + formatted;
     prediction.hidden = false;
   }
 }

@@ -30,7 +30,7 @@ const cards = [
   },
   {
     label: "Shift Happens · die Belohnung",
-    question: "Du hast Shift Happens aus eigener Kraft zum Familienunternehmen aufgebaut. Welches Auto, welcher Urlaub?",
+    question: "Stell dir vor, du hast Shift Happens ohne Investoren aufgebaut und ihr könnt als Familie davon leben. Welches Auto und welchen Urlaub gönnt ihr euch?",
     color: "#b9dcff",
     options: [
       ["Ein alter Land Rover und eine Runde durch die Alpen", { purple: 1 }],
@@ -42,10 +42,10 @@ const cards = [
   },
   {
     label: "Shift Happens · der Durchbruch",
-    question: "An welchem Datum geht Shift Happens durch die Decke?",
+    question: "Ab welchem Datum könnt ihr als Familie von Shift Happens leben?",
     color: "#ffda79",
     type: "date",
-    prompt: "Leg dich auf einen Tag fest. Welcher Anruf oder welche Nachricht würde dir an dem Tag zeigen: Jetzt ist es passiert?",
+    prompt: "Dein Tipp für die Zukunft: Wähle den Tag, ab dem Shift Happens genug abwirft, um eure laufenden Familienkosten zu decken.",
   },
   {
     label: "Zwischen Hamburg und den Bergen",
