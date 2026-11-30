@@ -123,8 +123,7 @@ h1 i { font-family: Georgia, serif; font-weight: 700; }
 .rank-info { line-height: 1.25; flex: 1; }
 .rank-info span { display: block; margin-top: 4px; font-size: .875rem; }
 .rank-score { white-space: nowrap; font-size: .875rem; font-weight: 800; }
-.picked-note, .prediction { line-height: 1.4; }
-.prediction { background: #fff3c8; padding: 10px; border-radius: 12px; }
+.picked-note { line-height: 1.4; }
 
 @media (min-width: 700px) {
   .shell { width: min(100% - 88px, 620px); }

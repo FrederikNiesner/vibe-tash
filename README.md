@@ -1,6 +1,6 @@
 # Wie gut kennst du uns? · Geburtstagsedition
 
-Ein mobiles Wir-Quiz auf Deutsch mit zehn Karten. Es gibt Auswahlfragen, Gesprächskarten, eine Ratefrage zur Fusion und einen Datumstipp für Shift Happens.
+Ein mobiles Wir-Quiz auf Deutsch mit zehn Karten. Es gibt Auswahlfragen, Gesprächskarten, eine Ratefrage zur Fusion und einen Familientanz zum Mitmachen.
 
 Die optionale Quizmusik lässt sich auf jeder Karte über „Musik“ ein- oder ausschalten. Beim Öffnen der App ist sie ausgeschaltet.
 

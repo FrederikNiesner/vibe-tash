@@ -59,7 +59,6 @@ function questionContent(current) {
         `).join("")}
       </div>`;
   }
-  if (current.type === "spoken") return `<div class="spoken"><p>${current.prompt}</p></div>`;
   if (current.type === "guess") {
     return `
       <form class="answer-field" id="guess-form">
@@ -69,12 +68,7 @@ function questionContent(current) {
       </form>
       <p class="feedback" id="feedback" role="status"></p>`;
   }
-  return `
-    <div class="spoken"><p>${current.prompt}</p></div>
-    <div class="answer-field">
-      <label for="breakthrough">Dein Durchbruchstag</label>
-      <input id="breakthrough" type="date" max="9999-12-31" required>
-    </div>`;
+  return `<div class="spoken"><p>${current.prompt}</p></div>`;
 }
 
 function showCard() {
@@ -88,10 +82,9 @@ function showCard() {
     card.innerHTML = firstCard;
   } else if (index < cards.length) {
     const current = cards[index];
-    const spoken = current.type === "spoken";
-    const hint = spoken ? "Nach dem Erzählen kannst du auch nach links über die Karte wischen."
+    const ready = current.type === "spoken" || current.type === "action";
+    const hint = ready ? "Wenn ihr fertig seid, tippt auf den Button oder wischt nach links."
       : current.type === "guess" ? "Gib ein vierstelliges Jahr ein und löse deinen Tipp auf."
-      : current.type === "date" ? "Wähle zuerst ein Datum."
       : "Wähle zuerst eine Antwort.";
     card.className = "card slide-in";
     card.style.setProperty("--card", current.color);
@@ -99,8 +92,8 @@ function showCard() {
       <p class="eyebrow">${current.label}</p>
       <h1 id="title" tabindex="-1">${current.question}</h1>
       ${questionContent(current)}
-      <button class="primary" id="next" type="button" ${spoken ? "" : "disabled"}>
-        ${spoken ? "Hab ich erzählt" : index === cards.length - 1 ? "Taschen entdecken" : "Weiter"}
+      <button class="primary" id="next" type="button" ${ready ? "" : "disabled"}>
+        ${current.type === "action" ? "Tanz geschafft" : current.type === "spoken" ? "Hab ich erzählt" : index === cards.length - 1 ? "Taschen entdecken" : "Weiter"}
       </button>
       <p class="hint" id="hint">${hint}</p>
     `;
@@ -155,19 +148,9 @@ function showResult() {
     </ol>
     <div id="picked"></div>
     <p class="hint">Prüfe vor dem Kauf die Maße deines MacBooks.</p>
-    <p class="prediction" id="prediction" hidden></p>
     <button class="secondary" id="restart" type="button">Noch mal spielen</button>
   `;
   updatePickedSleeve();
-  const dateCard = cards.findIndex(current => current.type === "date");
-  const date = answers.get(dateCard);
-  if (date) {
-    const formatted = new Intl.DateTimeFormat("de-DE", { dateStyle: "long", timeZone: "UTC" })
-      .format(new Date(date + "T00:00:00Z"));
-    const prediction = document.querySelector("#prediction");
-    prediction.textContent = "Dein Tipp für den Durchbruch von Shift Happens: " + formatted;
-    prediction.hidden = false;
-  }
 }
 
 function updatePickedSleeve() {
@@ -181,13 +164,9 @@ function updatePickedSleeve() {
   `;
 }
 
-function enableNext(ready) {
-  document.querySelector("#next").disabled = !ready;
-  if (ready) {
-    document.querySelector("#hint").textContent = "Tippe auf den Button oder wische nach links über die Karte.";
-  } else {
-    document.querySelector("#hint").textContent = "Wähle zuerst ein Datum.";
-  }
+function enableNext() {
+  document.querySelector("#next").disabled = false;
+  document.querySelector("#hint").textContent = "Tippe auf den Button oder wische nach links über die Karte.";
 }
 
 function advance() {
@@ -195,13 +174,7 @@ function advance() {
   if (!current) return;
   if (current.options && selected === null) return;
   if (current.type === "guess" && !guessChecked) return;
-  if (current.type === "date") {
-    const date = document.querySelector("#breakthrough");
-    if (!date.value || !date.validity.valid) return;
-    answers.set(index, date.value);
-  } else if (current.options) {
-    answers.set(index, selected);
-  }
+  if (current.options) answers.set(index, selected);
   index++;
   showCard();
 }
@@ -216,12 +189,8 @@ card.addEventListener("submit", event => {
   input.readOnly = true;
   event.target.querySelector("button").disabled = true;
   guessChecked = true;
-  enableNext(true);
+  enableNext();
   document.querySelector("#next").focus();
-});
-
-card.addEventListener("input", event => {
-  if (event.target.id === "breakthrough") enableNext(Boolean(event.target.value) && event.target.validity.valid);
 });
 
 card.addEventListener("click", event => {
@@ -235,7 +204,7 @@ card.addEventListener("click", event => {
     for (const choice of card.querySelectorAll(".choice")) {
       choice.setAttribute("aria-pressed", choice === button);
     }
-    enableNext(true);
+    enableNext();
   } else if (button.id === "next") {
     advance();
   } else if (button.dataset.sleeve) {

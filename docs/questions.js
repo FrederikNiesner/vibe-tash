@@ -5,14 +5,14 @@ const cards = [
     color: "#ffda79",
     type: "guess",
     answer: "2013",
-    reveal: "2013! Bonusfrage: Welche Szene von damals würdest du heute lieber nachspielen als nacherzählen?",
+    reveal: "2013! Bonusfrage: Welches Geräusch oder welcher Song bringt dich sofort zurück zur Fusion?",
   },
   {
-    label: "Ein bisschen frech",
-    question: "Was müsste dein Partner in Crime dir ins Ohr flüstern, damit du sofort mit ihm vom Dancefloor verschwindest?",
+    label: "Typisch wir",
+    question: "Bei welchem Thema würden die Kids sagen: „Jetzt reden die schon wieder darüber“?",
     color: "#c5b7ff",
     type: "spoken",
-    prompt: "Sag’s ihm ins Ohr. Wenn er rot wird, gibt’s einen Bonuspunkt.",
+    prompt: "Tipp erst selbst. Dann dürfen die Kids auflösen. Vielleicht haben sie sogar einen Beweis.",
   },
   {
     label: "O-Ton der Kids",
@@ -41,11 +41,11 @@ const cards = [
     criterion: "Dein Traumtrip",
   },
   {
-    label: "Shift Happens · der Durchbruch",
-    question: "Ab welchem Datum könnt ihr als Familie von Shift Happens leben?",
+    label: "Mitmachkarte · Die Kids übernehmen",
+    question: "Könnt ihr den verrücktesten Familientanz erfinden?",
     color: "#ffda79",
-    type: "date",
-    prompt: "Dein Tipp für die Zukunft: Wähle den Tag, ab dem Shift Happens genug abwirft, um eure laufenden Familienkosten zu decken.",
+    type: "action",
+    prompt: "Die Kids machen einen Move vor. Alle machen ihn nach, im Sitzen oder Stehen. Dann erfindet die nächste Person einen zweiten Move. Zum Schluss macht ihr beide zusammen. Mit Quizmusik oder selbst geklatschtem Takt.",
   },
   {
     label: "Zwischen Hamburg und den Bergen",
@@ -65,7 +65,7 @@ const cards = [
     color: "#ff91bb",
     options: [
       ["„Komisch. Zeig mal die Bestellbestätigung, Sherlock.“"],
-      ["Ihn küssen. Beim zweiten Kuss die Sendungsnummer verlangen."],
+      ["Sofort eine Paketsuche starten. Die Kids übernehmen die Ermittlungen."],
       ["„Okay. Die Farbe suche ich aus. Und du spendierst den Geburtstagsdrink.“"],
       ["„Dein Geschenk ist übrigens auch unterwegs.“ Dann sein Gesicht genießen."],
     ],
