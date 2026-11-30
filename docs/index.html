@@ -7,16 +7,19 @@
   <meta name="description" content="Die Geburtstagsedition: zehn Karten über uns und ein Finale für dein MacBook.">
   <title>Wie gut kennst du uns? · Geburtstagsedition</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff8db7'/%3E%3Ctext x='32' y='47' text-anchor='middle' font-size='44' fill='%232d1640'%3E♥%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=geburtstag-shift">
-  <script src="questions.js?v=geburtstag-shift" defer></script>
-  <script src="quiz.js?v=geburtstag-shift" defer></script>
+  <link rel="stylesheet" href="style.css?v=geburtstag-musik">
+  <script src="questions.js?v=geburtstag-musik" defer></script>
+  <script src="quiz.js?v=geburtstag-musik" defer></script>
 </head>
 <body>
   <main class="shell">
     <header class="top">
       <span class="wordmark"><span aria-hidden="true">♥</span> DU & ICH</span>
+      <button class="music-toggle" id="music-toggle" type="button" aria-label="Quizmusik" aria-pressed="false"><span aria-hidden="true">♫</span> Musik</button>
       <span class="counter" id="counter">10 KARTEN</span>
     </header>
+    <audio id="quiz-music" src="quiz-music.wav" preload="none" loop hidden></audio>
+    <p class="music-status" id="music-status" role="status"></p>
     <div class="progress" id="progress" role="progressbar" aria-label="Beantwortete Karten" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" hidden></div>
 
     <div class="deck">

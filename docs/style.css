@@ -146,3 +146,23 @@ body {
   padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
 }
+
+.top { flex-wrap: wrap; gap: 8px; }
+.counter { margin-left: auto; }
+.music-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  border: 1.5px solid var(--ink);
+  border-radius: 100px;
+  padding: 5px 9px;
+  background: var(--paper);
+  font-size: .875rem;
+  font-weight: 800;
+}
+.music-toggle[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.music-toggle span { font-size: 1.1rem; }
+.music-status:empty { display: none; }
+.music-status { font-weight: 650; }

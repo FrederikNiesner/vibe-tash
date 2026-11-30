@@ -262,3 +262,29 @@ card.addEventListener("pointerup", event => {
   gesture = null;
   if (left > 65 && left > vertical * 1.5) advance();
 });
+
+const music = document.querySelector("#quiz-music");
+const musicToggle = document.querySelector("#music-toggle");
+const musicStatus = document.querySelector("#music-status");
+
+function updateMusicToggle() {
+  musicToggle.setAttribute("aria-pressed", !music.paused);
+}
+
+music.addEventListener("play", updateMusicToggle);
+music.addEventListener("pause", updateMusicToggle);
+musicToggle.addEventListener("click", async () => {
+  musicStatus.textContent = "";
+  if (!music.paused) {
+    music.pause();
+    return;
+  }
+  try {
+    await music.play();
+  } catch (error) {
+    updateMusicToggle();
+    if (error.name !== "AbortError") {
+      musicStatus.textContent = "Die Quizmusik konnte gerade nicht starten.";
+    }
+  }
+});
