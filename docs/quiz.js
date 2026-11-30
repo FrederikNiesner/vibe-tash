@@ -89,7 +89,7 @@ function showCard() {
   } else if (index < cards.length) {
     const current = cards[index];
     const spoken = current.type === "spoken";
-    const hint = spoken ? "Nach dem Erzählen kannst du auch nach links wischen."
+    const hint = spoken ? "Nach dem Erzählen kannst du auch nach links über die Karte wischen."
       : current.type === "guess" ? "Gib ein vierstelliges Jahr ein und löse deinen Tipp auf."
       : current.type === "date" ? "Wähle zuerst ein Datum."
       : "Wähle zuerst eine Antwort.";
@@ -184,7 +184,7 @@ function updatePickedSleeve() {
 function enableNext(ready) {
   document.querySelector("#next").disabled = !ready;
   if (ready) {
-    document.querySelector("#hint").textContent = "Tippe auf den Button oder wische nach links.";
+    document.querySelector("#hint").textContent = "Tippe auf den Button oder wische nach links über die Karte.";
   } else {
     document.querySelector("#hint").textContent = "Wähle zuerst ein Datum.";
   }

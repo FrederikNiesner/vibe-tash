@@ -125,3 +125,24 @@ h1 i { font-family: Georgia, serif; font-weight: 700; }
 .rank-score { white-space: nowrap; font-size: .875rem; font-weight: 800; }
 .picked-note, .prediction { line-height: 1.4; }
 .prediction { background: #fff3c8; padding: 10px; border-radius: 12px; }
+
+@media (min-width: 700px) {
+  .shell { width: min(100% - 88px, 620px); }
+  .card { padding: 38px; }
+  .choice, .primary, .secondary { min-height: 56px; }
+  .choice, .rank-choice { padding: 11px 14px; }
+  .choice, .intro-copy, .description, .spoken p { font-size: 1.12rem; }
+}
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .shell { width: min(100% - 112px, 790px); padding-top: 24px; }
+  .card { padding: 28px 36px; }
+  .choices, .ranking { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ranking > li { display: flex; }
+  .intro-copy { max-width: 40ch; }
+}
+
+body {
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+}
