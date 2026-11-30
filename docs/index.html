@@ -4,23 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbe8d5">
-  <meta name="description" content="Fünf Karten über uns und eine kleine Überraschung für dein MacBook.">
-  <title>Wie gut kennst du uns?</title>
+  <meta name="description" content="Die Geburtstagsedition: zehn Karten über uns und ein Finale für dein MacBook.">
+  <title>Wie gut kennst du uns? · Geburtstagsedition</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff8db7'/%3E%3Ctext x='32' y='47' text-anchor='middle' font-size='44' fill='%232d1640'%3E♥%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
+  <script src="questions.js" defer></script>
   <script src="quiz.js" defer></script>
 </head>
 <body>
   <main class="shell">
     <header class="top">
       <span class="wordmark"><span aria-hidden="true">♥</span> DU & ICH</span>
-      <span class="counter" id="counter">5 KARTEN</span>
+      <span class="counter" id="counter">10 KARTEN</span>
     </header>
-    <div class="progress" id="progress" role="progressbar" aria-label="Beantwortete Karten" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" hidden></div>
+    <div class="progress" id="progress" role="progressbar" aria-label="Beantwortete Karten" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" hidden></div>
 
     <div class="deck">
       <section class="card intro" id="card" aria-labelledby="title">
-        <p class="eyebrow">Das kleine Wir-Quiz</p>
+        <p class="eyebrow">Geburtstagsedition</p>
         <h1 id="title" tabindex="-1">Wie gut<br>kennst du <i>uns?</i></h1>
         <div class="illustration" aria-hidden="true">
           <span class="spark spark-left">✦</span>
@@ -28,11 +29,11 @@
           <div class="mini mini-front"><span>♥</span></div>
           <span class="spark spark-right">✦</span>
         </div>
-        <p class="intro-copy">Fünf Karten über uns. Am Ende wartet eine kleine Überraschung für dein MacBook.</p>
+        <p class="intro-copy">Zehn Karten über uns. Am Ende findest du dein Geburtstagsmatch fürs MacBook.</p>
         <button class="primary" id="start" type="button">Quiz starten</button>
       </section>
     </div>
-    <p class="footer">FÜR DICH <span aria-hidden="true">♥</span></p>
+    <p class="footer">ALLES LIEBE <span aria-hidden="true">♥</span></p>
   </main>
 </body>
 </html>

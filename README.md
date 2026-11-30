@@ -1,7 +1,9 @@
-# Wie gut kennst du uns?
+# Wie gut kennst du uns? · Geburtstagsedition
 
-Ein mobiles Wir-Quiz auf Deutsch. Fünf Karten wechseln zwischen Auswahlfragen und Fragen zum lauten Beantworten. Die drei Auswahlfragen ergeben eine von vier Laptoptaschen. Bei Gleichstand zählt die zuletzt gewählte Antwort unter den gleichauf liegenden Optionen.
+Ein mobiles Wir-Quiz auf Deutsch mit zehn Karten. Es gibt Auswahlfragen, Gesprächskarten, eine Ratefrage zur Fusion und einen Datumstipp für Shift Happens.
 
-Die statische App liegt in `docs/`. Sie braucht keine Installation. Für eine lokale Vorschau `docs/index.html` im Browser öffnen. Fragen, Antwortoptionen und Produktlinks stehen in `docs/quiz.js`. Die App zeichnet keine Antworten auf und verwendet kein Mikrofon.
+Im Finale stehen alle vier Taschen zur Auswahl. Die Rangliste gewichtet Wünsche an Material und Ausstattung mit bis zu fünf Punkten und Farbe mit bis zu vier Punkten. Traumtrip und Lieblingsort ergänzen je einen Stilpunkt. Gleiche Punktzahlen erhalten denselben Rang. Der Shoplink folgt der zuletzt gewählten Tasche.
 
-GitHub Pages veröffentlicht den Ordner `/docs` aus dem Branch `master`.
+Die statische App liegt in `docs/`. Für die lokale Vorschau `docs/index.html` im Browser öffnen. Die Karten stehen in `docs/questions.js`, die Produkte und Links in `docs/quiz.js`. Die App hält Eingaben nur im Speicher des aktuellen Browser-Tabs und benutzt kein Mikrofon.
+
+GitHub Pages veröffentlicht `/docs` aus `master`.

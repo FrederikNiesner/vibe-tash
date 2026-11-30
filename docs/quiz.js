@@ -1,85 +1,29 @@
 const sleeves = {
   purple: {
     brand: "HAY",
-    name: "Multi Laptop Cover",
     color: "Purple / Multi",
-    note: "Ein Farbtupfer für eure nächsten kleinen Abenteuer.",
     swatch: "linear-gradient(145deg, #8262c8 60%, #ed8cbd 60%)",
     url: "https://www.connox.de/products/hay-multi-laptop-cover?variant=57412719903064",
   },
   blue: {
     brand: "HAY",
-    name: "Multi Laptop Cover",
     color: "Midnight Blue / Multi",
-    note: "Für Café-Tage, spontane Ausflüge und alles dazwischen.",
     swatch: "linear-gradient(145deg, #263d6b 60%, #93a6d9 60%)",
     url: "https://www.connox.de/products/hay-multi-laptop-cover?variant=57412719837528",
   },
   lilac: {
     brand: "LUKKILY",
-    name: "Laptop Case",
     color: "Cord Lilac",
-    note: "Weicher Cord in Flieder für dein neues MacBook.",
     swatch: "repeating-linear-gradient(90deg, #a685d2 0 2px, #bba1dd 2px 6px)",
     url: "https://lukkily.de/products/laptop-case-cord-lilac",
   },
   pink: {
     brand: "LUKKILY",
-    name: "Laptop Case",
     color: "Cord Pink",
-    note: "Weicher Cord in Pink für eine Extraportion gute Laune.",
     swatch: "repeating-linear-gradient(90deg, #ce4a84 0 2px, #e56ea3 2px 6px)",
     url: "https://lukkily.de/products/laptop-case-canvas-leo-light-brown-kopie",
   },
 };
-
-const cards = [
-  {
-    label: "Antippen · Unser perfekter Tag",
-    question: "Was würden wir mit einem freien Samstag machen?",
-    color: "#ffda79",
-    options: [
-      ["Einen spontanen Ausflug machen", "purple"],
-      ["Kaffee trinken und draufloslaufen", "blue"],
-      ["Lange frühstücken und zu Hause bleiben", "lilac"],
-      ["Musik aufdrehen und tanzen", "pink"],
-    ],
-  },
-  {
-    label: "Laut antworten · Weißt du noch?",
-    question: "Welche Erinnerung an uns bringt dich sofort zum Lachen?",
-    color: "#c5b7ff",
-    prompt: "Erzähl die Geschichte in einem Satz. Kann dein Gegenüber schon vorher erraten, welche du meinst?",
-  },
-  {
-    label: "Antippen · Bauchgefühl",
-    question: "Welche Farbe hätte ein Fotoalbum von uns?",
-    color: "#bef0d0",
-    options: [
-      ["Mutiges Lila mit Farbmix", "purple"],
-      ["Tiefes Mitternachtsblau", "blue"],
-      ["Sanftes Flieder", "lilac"],
-      ["Knalliges Pink", "pink"],
-    ],
-  },
-  {
-    label: "Laut antworten · Insiderwissen",
-    question: "Welchen Satz sagt eine Person von uns ständig?",
-    color: "#ffc4d8",
-    prompt: "Sag den Satz laut. Bonus, wenn du ihn genauso betonst wie die Person, die ihn immer sagt.",
-  },
-  {
-    label: "Antippen · Letzte Karte",
-    question: "Was passt am besten zu unserer nächsten gemeinsamen Mission?",
-    color: "#b9dcff",
-    options: [
-      ["Mut zur Farbe und ein spontaner Plan", "purple"],
-      ["Ein leichtes Gepäck und ein neues Ziel", "blue"],
-      ["Ein gemütlicher Ort und ganz viel Zeit", "lilac"],
-      ["Ein bunter Plan und lautes Lachen", "pink"],
-    ],
-  },
-];
 
 const card = document.querySelector("#card");
 const counter = document.querySelector("#counter");
@@ -87,7 +31,9 @@ const progress = document.querySelector("#progress");
 const firstCard = card.innerHTML;
 let index = -1;
 let selected = null;
-let answers = [];
+const answers = new Map();
+let guessChecked = false;
+let chosenSleeve = null;
 let gesture = null;
 
 function updateProgress() {
@@ -101,8 +47,40 @@ function updateProgress() {
   else counter.textContent = "GESCHAFFT";
 }
 
+function questionContent(current) {
+  if (current.options) {
+    return `
+      <div class="choices" role="group" aria-labelledby="title">
+        ${current.options.map(([label], option) => `
+          <button type="button" class="choice" data-choice="${option}" aria-pressed="false">
+            <span class="letter" aria-hidden="true">${String.fromCharCode(65 + option)}</span>
+            <span>${label}</span>
+          </button>
+        `).join("")}
+      </div>`;
+  }
+  if (current.type === "spoken") return `<div class="spoken"><p>${current.prompt}</p></div>`;
+  if (current.type === "guess") {
+    return `
+      <form class="answer-field" id="guess-form">
+        <label for="guess">Dein Tipp</label>
+        <input id="guess" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="JJJJ" required>
+        <button class="secondary" type="submit">Tipp auflösen</button>
+      </form>
+      <p class="feedback" id="feedback" role="status"></p>`;
+  }
+  return `
+    <div class="spoken"><p>${current.prompt}</p></div>
+    <div class="answer-field">
+      <label for="breakthrough">Dein Durchbruchstag</label>
+      <input id="breakthrough" type="date" max="9999-12-31" required>
+    </div>`;
+}
+
 function showCard() {
   selected = null;
+  gesture = null;
+  guessChecked = false;
   updateProgress();
   if (index < 0) {
     card.className = "card intro";
@@ -110,25 +88,21 @@ function showCard() {
     card.innerHTML = firstCard;
   } else if (index < cards.length) {
     const current = cards[index];
+    const spoken = current.type === "spoken";
+    const hint = spoken ? "Nach dem Erzählen kannst du auch nach links wischen."
+      : current.type === "guess" ? "Gib ein vierstelliges Jahr ein und löse deinen Tipp auf."
+      : current.type === "date" ? "Wähle zuerst ein Datum."
+      : "Wähle zuerst eine Antwort.";
     card.className = "card slide-in";
     card.style.setProperty("--card", current.color);
     card.innerHTML = `
       <p class="eyebrow">${current.label}</p>
       <h1 id="title" tabindex="-1">${current.question}</h1>
-      ${current.options ? `
-        <div class="choices" role="group" aria-labelledby="title">
-          ${current.options.map(([label, key], option) => `
-            <button type="button" class="choice" data-choice="${key}" aria-pressed="false">
-              <span class="letter" aria-hidden="true">${String.fromCharCode(65 + option)}</span>
-              <span>${label}</span>
-            </button>
-          `).join("")}
-        </div>
-      ` : `<div class="spoken"><p>${current.prompt}</p></div>`}
-      <button class="primary" id="next" type="button" ${current.options ? "disabled" : ""}>
-        ${current.prompt ? "Hab ich erzählt" : index === cards.length - 1 ? "Überraschung aufdecken" : "Weiter"}
+      ${questionContent(current)}
+      <button class="primary" id="next" type="button" ${spoken ? "" : "disabled"}>
+        ${spoken ? "Hab ich erzählt" : index === cards.length - 1 ? "Taschen entdecken" : "Weiter"}
       </button>
-      <p class="hint" id="hint">${current.options ? "Wähle zuerst eine Antwort." : "Nach dem Erzählen kannst du auch nach links wischen."}</p>
+      <p class="hint" id="hint">${hint}</p>
     `;
   } else {
     showResult();
@@ -137,34 +111,118 @@ function showCard() {
   window.scrollTo(0, 0);
 }
 
+function rankSleeves() {
+  return Object.entries(sleeves).map(([key, sleeve]) => {
+    const matches = [];
+    let points = 0;
+    cards.forEach((current, position) => {
+      if (!current.options || !current.criterion) return;
+      const option = current.options[answers.get(position)];
+      const weight = option?.[1]?.[key];
+      if (!weight) return;
+      points += weight;
+      matches.push({ label: current.criterion, weight });
+    });
+    matches.sort((a, b) => b.weight - a.weight);
+    return { key, sleeve, points, matches };
+  }).sort((a, b) => b.points - a.points);
+}
+
 function showResult() {
-  const votes = Object.fromEntries(Object.keys(sleeves).map(key => [key, 0]));
-  for (const answer of answers) votes[answer]++;
-  const highest = Math.max(...Object.values(votes));
-  const winner = answers.slice().reverse().find(key => votes[key] === highest);
-  const sleeve = sleeves[winner];
+  const ranking = rankSleeves();
+  chosenSleeve = ranking[0].key;
   card.className = "card result slide-in";
   card.style.setProperty("--card", "#ffda79");
-  card.style.setProperty("--swatch", sleeve.swatch);
   card.innerHTML = `
-    <p class="eyebrow">Deine Überraschung</p>
-    <h1 id="title" tabindex="-1">Ein Match für dein MacBook!</h1>
-    <div class="sleeve" aria-hidden="true"><span>♥</span></div>
-    <p class="eyebrow">${sleeve.brand} · ${sleeve.color}</p>
-    <p class="description"><strong>${sleeve.name}</strong><br>${sleeve.note}</p>
-    <a class="primary" href="${sleeve.url}" rel="noreferrer">Zur Laptoptasche</a>
+    <p class="eyebrow">Geburtstagsfinale</p>
+    <h1 id="title" tabindex="-1">Welche Tasche wird’s?</h1>
+    <p class="description">Material, Ausstattung und Farbe zählen am meisten. Traumtrip und Lieblingsort geben jeweils einen Stilpunkt. Tippe auf die Tasche, die du lieber hättest.</p>
+    <ol class="ranking" aria-label="Rangliste der Laptoptaschen">
+      ${ranking.map(({ key, sleeve, points, matches }) => {
+        const rank = ranking.findIndex(item => item.points === points) + 1;
+        return `
+          <li>
+            <button type="button" class="rank-choice" data-sleeve="${key}" aria-pressed="${key === chosenSleeve}">
+              <span class="rank-swatch" style="--swatch: ${sleeve.swatch}" aria-hidden="true">${rank}</span>
+              <span class="rank-info">
+                <strong>${rank}. Platz · ${sleeve.brand} ${sleeve.color}</strong>
+                <span>${matches.map(match => match.label).join(" · ") || "Keine Punkte aus deiner Auswahl"}</span>
+              </span>
+              <span class="rank-score">${points} Pkt.</span>
+            </button>
+          </li>`;
+      }).join("")}
+    </ol>
+    <div id="picked"></div>
     <p class="hint">Prüfe vor dem Kauf die Maße deines MacBooks.</p>
+    <p class="prediction" id="prediction" hidden></p>
     <button class="secondary" id="restart" type="button">Noch mal spielen</button>
   `;
+  updatePickedSleeve();
+  const dateCard = cards.findIndex(current => current.type === "date");
+  const date = answers.get(dateCard);
+  if (date) {
+    const formatted = new Intl.DateTimeFormat("de-DE", { dateStyle: "long", timeZone: "UTC" })
+      .format(new Date(date + "T00:00:00Z"));
+    const prediction = document.querySelector("#prediction");
+    prediction.textContent = "Dein Shift-Happens-Durchbruchstag: " + formatted;
+    prediction.hidden = false;
+  }
+}
+
+function updatePickedSleeve() {
+  const sleeve = sleeves[chosenSleeve];
+  for (const button of card.querySelectorAll("[data-sleeve]")) {
+    button.setAttribute("aria-pressed", button.dataset.sleeve === chosenSleeve);
+  }
+  document.querySelector("#picked").innerHTML = `
+    <p class="picked-note" role="status">Deine Wahl: <strong>${sleeve.brand} · ${sleeve.color}</strong></p>
+    <a class="primary" href="${sleeve.url}" rel="noreferrer">Diese Laptoptasche ansehen</a>
+  `;
+}
+
+function enableNext(ready) {
+  document.querySelector("#next").disabled = !ready;
+  if (ready) {
+    document.querySelector("#hint").textContent = "Tippe auf den Button oder wische nach links.";
+  } else {
+    document.querySelector("#hint").textContent = "Wähle zuerst ein Datum.";
+  }
 }
 
 function advance() {
   const current = cards[index];
-  if (!current || (current.options && !selected)) return;
-  if (selected) answers.push(selected);
+  if (!current) return;
+  if (current.options && selected === null) return;
+  if (current.type === "guess" && !guessChecked) return;
+  if (current.type === "date") {
+    const date = document.querySelector("#breakthrough");
+    if (!date.value || !date.validity.valid) return;
+    answers.set(index, date.value);
+  } else if (current.options) {
+    answers.set(index, selected);
+  }
   index++;
   showCard();
 }
+
+card.addEventListener("submit", event => {
+  if (event.target.id !== "guess-form") return;
+  event.preventDefault();
+  const current = cards[index];
+  const input = document.querySelector("#guess");
+  const correct = input.value === current.answer;
+  document.querySelector("#feedback").textContent = (correct ? "Genau! " : "Die Auflösung: ") + current.reveal;
+  input.readOnly = true;
+  event.target.querySelector("button").disabled = true;
+  guessChecked = true;
+  enableNext(true);
+  document.querySelector("#next").focus();
+});
+
+card.addEventListener("input", event => {
+  if (event.target.id === "breakthrough") enableNext(Boolean(event.target.value) && event.target.validity.valid);
+});
 
 card.addEventListener("click", event => {
   const button = event.target.closest("button");
@@ -172,24 +230,26 @@ card.addEventListener("click", event => {
   if (button.id === "start") {
     index = 0;
     showCard();
-  } else if (button.dataset.choice) {
-    selected = button.dataset.choice;
+  } else if (button.dataset.choice !== undefined) {
+    selected = Number(button.dataset.choice);
     for (const choice of card.querySelectorAll(".choice")) {
       choice.setAttribute("aria-pressed", choice === button);
     }
-    document.querySelector("#next").disabled = false;
-    document.querySelector("#hint").textContent = "Tippe auf den Button oder wische nach links.";
+    enableNext(true);
   } else if (button.id === "next") {
     advance();
+  } else if (button.dataset.sleeve) {
+    chosenSleeve = button.dataset.sleeve;
+    updatePickedSleeve();
   } else if (button.id === "restart") {
     index = -1;
-    answers = [];
+    answers.clear();
     showCard();
   }
 });
 
 card.addEventListener("pointerdown", event => {
-  if (!cards[index] || !event.isPrimary || event.pointerType !== "touch") return;
+  if (!cards[index] || !event.isPrimary || event.pointerType !== "touch" || event.target.closest("input, label")) return;
   gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
 });
 
