@@ -1,10 +1,11 @@
 const cards = [
   {
-    label: "Erinnerung",
+    label: "Fangspiel · Fusion",
     question: "Fusion mit uns beiden: Welches Jahr war das nochmal?",
     color: "#ffda79",
     type: "guess",
     answer: "2013",
+    years: ["2012", "2014", "2011", "2013"],
     reveal: "2013! Bonusfrage: Welches Geräusch oder welcher Song bringt dich sofort zurück zur Fusion?",
   },
   {

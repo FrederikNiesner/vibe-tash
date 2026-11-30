@@ -61,11 +61,13 @@ function questionContent(current) {
   }
   if (current.type === "guess") {
     return `
-      <form class="answer-field" id="guess-form">
-        <label for="guess">Dein Tipp</label>
-        <input id="guess" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="JJJJ" required>
-        <button class="secondary" type="submit">Tipp auflösen</button>
-      </form>
+      <div class="year-race" role="group" aria-labelledby="title" aria-describedby="hint">
+        ${current.years.map((year, lane) => `
+          <div class="year-lane">
+            <button type="button" class="year-target" data-year="${year}" style="--lane: ${lane}">${year}</button>
+          </div>
+        `).join("")}
+      </div>
       <p class="feedback" id="feedback" role="status"></p>`;
   }
   return `<div class="spoken"><p>${current.prompt}</p></div>`;
@@ -84,7 +86,7 @@ function showCard() {
     const current = cards[index];
     const ready = current.type === "spoken" || current.type === "action";
     const hint = ready ? "Wenn ihr fertig seid, tippt auf den Button oder wischt nach links."
-      : current.type === "guess" ? "Gib ein vierstelliges Jahr ein und löse deinen Tipp auf."
+      : current.type === "guess" ? "Erwisch die richtige Jahreszahl, um weiterzukommen."
       : "Wähle zuerst eine Antwort.";
     card.className = "card slide-in";
     card.style.setProperty("--card", current.color);
@@ -179,19 +181,28 @@ function advance() {
   showCard();
 }
 
-card.addEventListener("submit", event => {
-  if (event.target.id !== "guess-form") return;
-  event.preventDefault();
+function catchYear(button) {
+  if (guessChecked || button.disabled) return;
   const current = cards[index];
-  const input = document.querySelector("#guess");
-  const correct = input.value === current.answer;
-  document.querySelector("#feedback").textContent = (correct ? "Genau! " : "Die Auflösung: ") + current.reveal;
-  input.readOnly = true;
-  event.target.querySelector("button").disabled = true;
+  const feedback = document.querySelector("#feedback");
+  const correct = button.dataset.year === current.answer;
+  if (!correct) {
+    button.classList.add("missed");
+    button.disabled = true;
+    feedback.textContent = "Daneben! Versuch’s mit einer anderen Jahreszahl.";
+    if (button === document.activeElement) {
+      card.querySelector(".year-target:enabled").focus({ preventScroll: true });
+    }
+    return;
+  }
   guessChecked = true;
+  feedback.textContent = "Erwischt! " + current.reveal;
+  button.classList.add("caught");
+  card.querySelector(".year-race").classList.add("solved");
+  for (const target of card.querySelectorAll(".year-target")) target.disabled = true;
   enableNext();
-  document.querySelector("#next").focus();
-});
+  document.querySelector("#next").focus({ preventScroll: true });
+}
 
 card.addEventListener("click", event => {
   const button = event.target.closest("button");
@@ -199,6 +210,8 @@ card.addEventListener("click", event => {
   if (button.id === "start") {
     index = 0;
     showCard();
+  } else if (button.dataset.year) {
+    catchYear(button);
   } else if (button.dataset.choice !== undefined) {
     selected = Number(button.dataset.choice);
     for (const choice of card.querySelectorAll(".choice")) {
@@ -218,7 +231,7 @@ card.addEventListener("click", event => {
 });
 
 card.addEventListener("pointerdown", event => {
-  if (!cards[index] || !event.isPrimary || event.pointerType !== "touch" || event.target.closest("input, label")) return;
+  if (!cards[index] || !event.isPrimary || event.pointerType !== "touch" || event.target.closest(".year-target")) return;
   gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
 });
 
